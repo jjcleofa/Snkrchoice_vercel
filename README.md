@@ -1,0 +1,57 @@
+# Snkrchoice
+
+Webshop for Snkrchoice, sneakers in stock on Curaçao. Built with Next.js (App Router), with checkout through [Mollie](https://www.mollie.com).
+
+## Pages
+
+| Route | What it does |
+|---|---|
+| `/` | Homepage: hero, On sale now, Shop by brand, Gel-Kayano 14 edit, New Balance, Landing next (placeholders), How buying works |
+| `/shop` | All sneakers, with a brand filter (`/shop?brand=asics`) |
+| `/product/[slug]` | Product page with a size picker and Add to bag |
+| `/bag` | Bag and checkout form; sends the customer to Mollie |
+| `/order/complete` | Return page after payment; shows paid, pending or failed |
+| `/info` | Delivery, payment, returns, sizing, terms, privacy (**draft text, check before launch**) |
+| `/api/checkout` | Creates the Mollie payment. Prices and stock are checked on the server |
+| `/api/mollie-webhook` | Mollie status updates (logged in Vercel → Logs) |
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # add your Mollie test key
+npm run dev                  # http://localhost:3000
+```
+
+## Deploy on Vercel
+
+1. In Vercel, click **Add New → Project** and import `jjcleofa/Snkrchoice_vercel`. The framework is detected as Next.js; keep the defaults.
+2. Under **Settings → Environment Variables**, add the variables from `.env.example`:
+   - `MOLLIE_API_KEY`: start with your `test_` key, then switch to `live_` to go live
+   - `SITE_URL`: the final domain, e.g. `https://snkrchoice.vercel.app` or your own domain
+   - `MOLLIE_CURRENCY` (default `USD`) and `XCG_PER_UNIT` (default `1.79`)
+   - `DELIVERY_FEE_XCG` (default `0`)
+3. Deploy. Every push to `main` deploys again.
+
+### Currency
+
+Mollie cannot process XCG. The site shows prices in XCG, and checkout charges the
+`MOLLIE_CURRENCY` amount converted at `XCG_PER_UNIT` (shown to the customer before paying).
+Check that the chosen currency and payment methods are enabled in your Mollie dashboard.
+
+### Orders
+
+There is no database yet. Every order is stored in Mollie: open the payment in the Mollie dashboard and
+look under **Metadata** for the order ref, items with sizes, name, email, phone and delivery address.
+Stock is not reduced automatically: update `src/lib/products.ts` after a sale.
+
+## Editing products
+
+All products live in `src/lib/products.ts`:
+
+- `price` / `was` are in XCG. `sizes` lists US sizes; `inStock: false` shows a size as sold out.
+- Photos go in `public/products/<slug>.webp` (3:2, 1200 × 800 works well).
+- The four `coming-soon-*` entries are placeholders: give them a photo, price and sizes and remove `placeholder: true`.
+
+`scripts/crop-flyers.mjs` cuts the product photos out of the Back 2 School flyers:
+`node scripts/crop-flyers.mjs "<flyer folder>"`.
