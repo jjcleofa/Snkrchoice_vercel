@@ -6,8 +6,8 @@ Webshop for Snkrchoice, sneakers in stock on Curaçao. Built with Next.js (App R
 
 | Route | What it does |
 |---|---|
-| `/` | Homepage: hero, On sale now, Shop by brand, Gel-Kayano 14 edit, New Balance, Landing next (placeholders), How buying works |
-| `/shop` | All sneakers, with a brand filter (`/shop?brand=asics`) |
+| `/` | Homepage: three campaign films alternating with On sale now, ASICS, a size and brand index, Landing next (placeholders) and How buying works |
+| `/shop` | All sneakers, with brand and US size filters (`/shop?brand=asics&size=9.5`) |
 | `/product/[slug]` | Product page with a size picker and Add to bag |
 | `/bag` | Bag and checkout form; sends the customer to Mollie |
 | `/order/complete` | Return page after payment; shows paid, pending or failed |
@@ -51,7 +51,15 @@ All products live in `src/lib/products.ts`:
 
 - `price` / `was` are in XCG. `sizes` lists US sizes; `inStock: false` shows a size as sold out.
 - Photos go in `public/products/<slug>.webp` (3:2, 1200 × 800 works well).
+- After adding photos, run these two (macOS 14 or later). They make the 5:7 studio shot and the close-up that the site shows:
+  `node scripts/make-cutouts.mjs && node scripts/make-studio.mjs`
 - The four `coming-soon-*` entries are placeholders: give them a photo, price and sizes and remove `placeholder: true`.
 
 `scripts/crop-flyers.mjs` cuts the product photos out of the Back 2 School flyers:
 `node scripts/crop-flyers.mjs "<flyer folder>"`.
+
+## Campaign films
+
+The films on the homepage are in `public/films`: a wide `<name>.mp4`, a portrait `<name>-tall.mp4` for phones, and a `.jpg` still for each.
+They are cut from the photos in `public/campaign` with `scripts/make-films.swift` (the command is at the top of that file).
+To use real footage, replace the files and keep the names. No sound is needed, and the page adds the grain.

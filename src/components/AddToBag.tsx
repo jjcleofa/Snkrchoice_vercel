@@ -30,8 +30,8 @@ export function AddToBag({ slug, sizes }: { slug: string; sizes: Size[] }) {
                   setAdded(false);
                 }}
               />
-              <span>US {s.us}</span>
-              {!s.inStock && <span className="sr-only"> (sold out)</span>}
+              <span>{s.us}</span>
+              {!s.inStock && <span className="visually-hidden"> (sold out)</span>}
             </label>
           ))}
         </div>
@@ -42,7 +42,8 @@ export function AddToBag({ slug, sizes }: { slug: string; sizes: Size[] }) {
         )}
       </fieldset>
       <button
-        className="btn btn--primary btn--wide"
+        type="button"
+        className="btn btn--wide"
         onClick={() => {
           if (!size) return setError(true);
           add(slug, size);

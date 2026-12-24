@@ -1,0 +1,34 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Size Run",
+  "theme": "custom",
+  "axes": "mid/grotesk-heavy/chromatic-mint",
+  "hero": "one-line head over a cut-out pair, size run along the base",
+  "nav": "slab",
+  "footer": "mast over full-width wordmark",
+  "imagery": "product cutouts",
+  "photos": [],
+  "entry": "none",
+  "fingerprint": "size-run",
+  "sections": [
+   "hero",
+   "wall",
+   "brand rows",
+   "colour stage",
+   "statement",
+   "two models",
+   "next drops",
+   "how rows"
+  ],
+  "signature": "size run that widens from 6 to 11",
+  "waived": [
+   "44c",
+   "77"
+  ],
+  "prompt": "sneaker webshop, futuristic, clean, utilitarian streetwear",
+  "date": "2026-12-22"
+ }
+]

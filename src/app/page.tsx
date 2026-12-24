@@ -1,189 +1,166 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ProductCard } from "@/components/ProductCard";
+import { Doodle, type DoodleName } from "@/components/Doodle";
+import { Film } from "@/components/Film";
+import { ModelName } from "@/components/ModelName";
+import { Price } from "@/components/Price";
+import { ProductCard, SoonCard } from "@/components/ProductCard";
 import { Statement } from "@/components/Statement";
-import { ArrowIcon, LockIcon, RulerIcon, TruckIcon } from "@/components/Icons";
-import { brandSlug, comingSoon, forSale, getProduct, lowestPrice, pairsInStock } from "@/lib/products";
+import { allSizes, brands, brandSlug, comingSoon, forSale, getProduct, lowestPrice, pairsInStock, productName } from "@/lib/products";
 import { xcg } from "@/lib/money";
 
-const pick = (slugs: string[]) => slugs.map((s) => getProduct(s)!).filter(Boolean);
-
-const onSale = pick([
-  "new-balance-9060-pink",
-  "asics-gel-kayano-14-white-blue",
-  "adidas-campus-00s-grey",
-  "asics-gel-nyc-grey-silver",
-  "nike-air-force-1-07-white",
-  "asics-gel-1130-white-teal",
+const onSale = [
+  "new-balance-1000-blue",
+  "new-balance-1000-black-grey",
   "new-balance-9060-grey",
+  "new-balance-9060-pink",
+  "nike-air-force-1-07-white",
+  "adidas-campus-00s-grey",
   "platform-canvas-low-black",
-]);
+  "asics-gel-1130-black",
+]
+  .map(getProduct)
+  .filter((p) => !!p);
+const asics = forSale.filter((p) => p.brand === "ASICS" && !onSale.includes(p)).slice(0, 8);
 const kayano = forSale.filter((p) => p.model === "Gel-Kayano 14");
-const newBalance = forSale.filter((p) => p.brand === "New Balance");
+const soonDrawings: DoodleName[] = ["sneaker", "box", "sock", "sun"];
 
-const brandTiles = [
-  { brand: "ASICS", img: "/products/asics-gel-kayano-14-black-silver.webp" },
-  { brand: "New Balance", img: "/products/new-balance-9060-grey.webp" },
-  { brand: "Nike", img: "/products/nike-air-force-1-07-white.webp" },
-  { brand: "adidas", img: "/products/adidas-campus-00s-grey.webp" },
-];
+// Names and links the pair shown in a film.
+function FilmPair({ slug }: { slug: string }) {
+  const p = getProduct(slug)!;
+  return (
+    <Link href={`/product/${slug}`} className="film-pair">
+      <span className="label">{productName(p)}</span>
+      <br />
+      {p.colour}
+      <Price p={p} />
+    </Link>
+  );
+}
 
 export default function Home() {
   return (
     <>
-      {/* Hero: one screen, text band over a full-width product photo */}
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="wrap hero-text" data-enter>
-          <h1 id="hero-title" className="display">
-            Sneakers in stock on <em>Curaçao</em>, ready to deliver
-          </h1>
-          <div className="hero-side">
-            <p className="hero-fact">
-              <strong>{pairsInStock} styles on sale now</strong>, from {xcg(lowestPrice)}. ASICS, New Balance, Nike and adidas, sized in US.
-            </p>
-            <div className="hero-actions">
-              <Link href="/shop" className="btn btn--primary">
-                Shop the sale <ArrowIcon />
-              </Link>
-              <Link href="/info#delivery" className="btn btn--ghost">
-                See delivery
-              </Link>
-            </div>
-          </div>
+      <Film name="new-balance-1000" labelledBy="hero-title" first aside={<FilmPair slug="new-balance-1000-blue" />}>
+        <h1 id="hero-title">Sneakers in stock on Curaçao</h1>
+        <div className="actions">
+          <Link href="/shop" className="btn btn--invert">
+            Shop all
+          </Link>
+          <Link href="/shop?brand=new-balance" className="btn btn--invert">
+            Shop New Balance
+          </Link>
         </div>
-        <div className="hero-photo">
-          <Image src="/campaign/hero-new-balance-1000.webp" alt="New Balance 1000 in blue on a concrete floor" fill priority sizes="100vw" />
-        </div>
-      </section>
+      </Film>
 
-      {/* On sale now */}
       <section className="section" aria-labelledby="sale-title">
-        <div className="wrap">
-          <div className="section-head">
-            <div>
-              <h2 id="sale-title" className="display">On sale now</h2>
-              <p>Old price crossed out, new price in orange. Each card shows how many sizes are left.</p>
-            </div>
-            <Link href="/shop" className="link">
-              Shop all {pairsInStock} styles <ArrowIcon />
-            </Link>
+        <div className="head grid">
+          <h2 id="sale-title">On sale now</h2>
+          <p>
+            {pairsInStock} styles, from {xcg(lowestPrice)}.
+          </p>
+          <Link href="/shop" className="link">
+            Shop all
+          </Link>
+        </div>
+        <div className="wall grid">
+          {onSale.map((p) => (
+            <ProductCard key={p.slug} p={p} />
+          ))}
+        </div>
+      </section>
+
+      <Statement draw="tree">Real pairs. Real stock. Right here.</Statement>
+
+      <Film name="gel-kayano-14" labelledBy="kayano-title" aside={<FilmPair slug="asics-gel-kayano-14-grey-silver" />}>
+        <h2 id="kayano-title">
+          <ModelName>The Gel-Kayano 14 edit</ModelName>
+        </h2>
+        <p>Four colourways of the 2008 runner, from {xcg(Math.min(...kayano.map((p) => p.price)))}.</p>
+        <div className="actions">
+          <Link href="/shop?brand=asics" className="btn btn--invert">
+            Shop ASICS
+          </Link>
+        </div>
+      </Film>
+
+      <section className="section" aria-labelledby="asics-title">
+        <div className="head grid">
+          <h2 id="asics-title">ASICS</h2>
+          <p>Gel-Kayano 14, Gel-NYC and Gel-1130.</p>
+          <Link href="/shop?brand=asics" className="link">
+            Shop ASICS
+          </Link>
+        </div>
+        <div className="wall grid">
+          {asics.map((p) => (
+            <ProductCard key={p.slug} p={p} />
+          ))}
+        </div>
+      </section>
+
+      <section className="section index grid" aria-label="Shop by size or brand">
+        <div className="index-group">
+          <h2 className="label">Your US size</h2>
+          <div className="index-links">
+            {allSizes.map((us) => (
+              <Link key={us} href={`/shop?size=${us}`}>
+                {us}
+              </Link>
+            ))}
           </div>
-          <div className="grid">
-            {onSale.map((p, i) => (
-              <ProductCard key={p.slug} p={p} priority={i < 4} />
+        </div>
+        <div className="index-group">
+          <h2 className="label">Brand</h2>
+          <div className="index-links">
+            {brands.map((b) => (
+              <Link key={b} href={`/shop?brand=${brandSlug(b)}`}>
+                {b}
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Shop by brand */}
-      <section className="section section--tint" aria-labelledby="brand-title">
-        <div className="wrap">
-          <div className="section-head">
-            <h2 id="brand-title" className="display">Shop by brand</h2>
-          </div>
-          <div className="brand-tiles">
-            {brandTiles.map((t) => {
-              const n = forSale.filter((p) => p.brand === t.brand).length;
-              return (
-                <Link key={t.brand} href={`/shop?brand=${brandSlug(t.brand)}`} className="brand-tile">
-                  <Image src={t.img} alt={`${t.brand} sneakers`} fill sizes="(max-width: 1024px) 50vw, 25vw" />
-                  <small>{n} {n === 1 ? "style" : "styles"}</small>
-                  <span>{t.brand}</span>
-                </Link>
-              );
-            })}
-          </div>
+      <Film name="campus-00s" labelledBy="campus-title" aside={<FilmPair slug="adidas-campus-00s-grey" />}>
+        <h2 id="campus-title">adidas Campus 00s</h2>
+        <div className="actions">
+          <Link href="/product/adidas-campus-00s-grey" className="btn btn--invert">
+            View pair
+          </Link>
         </div>
-      </section>
-
-      {/* Gel-Kayano 14 edit */}
-      <section className="section" aria-labelledby="kayano-title">
-        <div className="wrap split">
-          <div className="split-text">
-            <p className="eyebrow">ASICS</p>
-            <h2 id="kayano-title" className="display">The Gel-Kayano 14 edit</h2>
-            <p>Four colourways of the 2008 runner, from black and pure silver to white and light blue. All four from {xcg(Math.min(...kayano.map((p) => p.price)))}.</p>
-            <Link href="/shop?brand=asics" className="link">
-              Shop all ASICS <ArrowIcon />
-            </Link>
-          </div>
-          <div className="grid grid--2">
-            {kayano.map((p) => (
-              <ProductCard key={p.slug} p={p} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <Statement words={["Real", "pairs.", "Real", "stock.", "Right", "here."]} accent={4} />
-
-      {/* New Balance */}
-      <section className="section section--tint" aria-labelledby="nb-title">
-        <div className="wrap">
-          <div className="section-head">
-            <div>
-              <h2 id="nb-title" className="display">New Balance 1000 & 9060</h2>
-              <p>Chunky soles in blue, black, grey and pink.</p>
-            </div>
-            <Link href="/shop?brand=new-balance" className="link">
-              Shop New Balance <ArrowIcon />
-            </Link>
-          </div>
-          <div className="grid">
-            {newBalance.map((p) => (
-              <ProductCard key={p.slug} p={p} />
-            ))}
-          </div>
-        </div>
-      </section>
+      </Film>
 
       {/* Coming soon (placeholders: replace in src/lib/products.ts) */}
-      <section className="section section--band" aria-labelledby="soon-title">
-        <div className="wrap">
-          <div className="section-head">
-            <div>
-              <h2 id="soon-title" className="display">Landing next</h2>
-              <p>New pairs arrive here first, with photos, prices and sizes.</p>
-            </div>
+      {comingSoon.length > 0 && (
+        <section className="section" aria-labelledby="soon-title">
+          <div className="head grid">
+            <h2 id="soon-title">Landing next</h2>
+            <p>New pairs arrive here first, with photos, prices and sizes.</p>
           </div>
-          <div className="grid">
-            {comingSoon.map((p) => (
-              <ProductCard key={p.slug} p={p} />
+          <div className="wall grid soon">
+            {comingSoon.map((p, i) => (
+              <SoonCard key={p.slug} p={p} draw={soonDrawings[i % soonDrawings.length]} />
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* Service row */}
-      <section className="section" aria-labelledby="usp-title">
-        <div className="wrap">
-          <div className="section-head">
-            <h2 id="usp-title" className="display">How buying works</h2>
-          </div>
-          <div className="usps">
-            <div className="usp">
-              <TruckIcon />
-              <div>
-                <h3>Delivered on Curaçao</h3>
-                <p>Every pair on the site is here on the island. After payment we contact you to plan delivery.</p>
-              </div>
-            </div>
-            <div className="usp">
-              <LockIcon />
-              <div>
-                <h3>Secure checkout</h3>
-                <p>Payment runs through Mollie. Prices are in XCG; your bank statement shows the converted amount.</p>
-              </div>
-            </div>
-            <div className="usp">
-              <RulerIcon />
-              <div>
-                <h3>US sizes, listed per pair</h3>
-                <p>Every product page shows the sizes in stock. Sold-out sizes are crossed out.</p>
-              </div>
-            </div>
-          </div>
+      <section className="section how grid" aria-labelledby="how-title">
+        <h2 id="how-title">How buying works</h2>
+        <div className="how-item">
+          <Doodle name="scooter" />
+          <h3 className="label">Delivered on Curaçao</h3>
+          <p>Every pair on the site is here on the island. After payment we contact you to plan delivery.</p>
+        </div>
+        <div className="how-item">
+          <Doodle name="box" />
+          <h3 className="label">Secure checkout</h3>
+          <p>Payment runs through Mollie. Prices are in XCG; your bank statement shows the converted amount.</p>
+        </div>
+        <div className="how-item">
+          <Doodle name="ruler" />
+          <h3 className="label">US sizes, listed per pair</h3>
+          <p>Every product page shows the sizes in stock. Sold-out sizes are crossed out.</p>
         </div>
       </section>
     </>

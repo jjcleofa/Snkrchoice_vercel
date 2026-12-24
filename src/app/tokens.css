@@ -1,0 +1,40 @@
+/* Snkrchoice design tokens. The rules behind them are in design.md. */
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --surface: #f0f0f0;
+
+  --font-text: var(--font-inter-tight), "Helvetica Neue", Arial, sans-serif;
+  --font-statement: var(--font-outfit), "Helvetica Neue", Arial, sans-serif;
+
+  --size-label: 11px;
+  --size-body: 12px;
+  --size-head: 42px;
+  --size-statement: 56px;
+
+  --cols: 8;
+  --gutter: 2px;
+  --margin: 10px;
+  --gap: 128px;
+  --header: 48px;
+
+  --radius: 2px;
+  --line: 1px solid var(--black);
+  --btn: 28px;
+
+  --ease: 0.25s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+@media (max-width: 1199px) {
+  :root {
+    --cols: 4;
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --cols: 2;
+    --gap: 80px;
+    --size-head: 34px;
+    --size-statement: 40px;
+  }
+}
