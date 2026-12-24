@@ -13,7 +13,9 @@ export type Product = {
   price: number; // XCG, what the customer pays
   was?: number; // XCG, crossed-out price
   sizes: Size[];
-  image?: string;
+  image?: string; // photo on concrete, used for link previews
+  studio?: string; // 5:7 studio shot, used on the site
+  detail?: string; // 5:7 close-up, shown on hover
   placeholder?: boolean;
 };
 
@@ -46,7 +48,12 @@ export const products: Product[] = [
   { slug: "coming-soon-4", brand: "ASICS", model: "Next drop", colour: "Photo and price to follow", price: 0, sizes: [], placeholder: true },
 ];
 
-for (const p of products) if (!p.placeholder) p.image = `/products/${p.slug}.webp`;
+for (const p of products)
+  if (!p.placeholder) {
+    p.image = `/products/${p.slug}.webp`;
+    p.studio = `/studio/${p.slug}.webp`;
+    p.detail = `/studio/${p.slug}-detail.webp`;
+  }
 
 export const forSale = products.filter((p) => !p.placeholder);
 export const comingSoon = products.filter((p) => p.placeholder);
@@ -57,3 +64,8 @@ export const getProduct = (slug: string) => products.find((p) => p.slug === slug
 export const brandSlug = (b: string) => b.toLowerCase().replace(/\s+/g, "-");
 export const lowestPrice = Math.min(...forSale.map((p) => p.price));
 export const pairsInStock = forSale.length;
+
+// Every US size in the catalogue, small to large.
+export const allSizes = [...new Set(forSale.flatMap((p) => p.sizes.map((x) => x.us)))].sort((a, b) => parseFloat(a) - parseFloat(b));
+export const hasSize = (p: Product, us: string) => p.sizes.some((x) => x.us === us && x.inStock);
+export const isSoldOut = (p: Product) => !p.placeholder && !p.sizes.some((x) => x.inStock);

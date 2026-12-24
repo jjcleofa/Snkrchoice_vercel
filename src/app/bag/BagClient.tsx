@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
+import { Doodle } from "@/components/Doodle";
 import { getProduct, productName } from "@/lib/products";
 import { xcg } from "@/lib/money";
 
@@ -24,8 +25,9 @@ export function BagClient({ currency, rate, deliveryFee, enabled }: Props) {
   if (rows.length === 0)
     return (
       <div className="empty">
+        <Doodle name="box" />
         <p>Your bag is empty.</p>
-        <Link href="/shop" className="btn btn--primary">
+        <Link href="/shop" className="btn">
           Shop sneakers
         </Link>
       </div>
@@ -88,20 +90,20 @@ export function BagClient({ currency, rate, deliveryFee, enabled }: Props) {
   );
 
   return (
-    <div className="bag">
+    <div className="bag grid">
       <div className="bag-lines">
         {rows.map(({ slug, size, qty, p }) => (
           <div className="bag-line" key={`${slug}-${size}`}>
-            <Link href={`/product/${slug}`} className="thumb">
-              <Image src={p!.image!} alt={`${productName(p!)} in ${p!.colour}`} fill sizes="150px" />
+            <Link href={`/product/${slug}`} className="card-media">
+              <Image src={p!.studio!} alt={`${productName(p!)} in ${p!.colour}`} fill sizes="150px" />
             </Link>
             <div>
               <h2>{productName(p!)}</h2>
-              <p className="muted">
-                {p!.colour} · US {size}
+              <p>
+                {p!.colour}, US {size}
               </p>
               <div className="meta">
-                <label className="sr-only" htmlFor={`q-${slug}-${size}`}>
+                <label className="visually-hidden" htmlFor={`q-${slug}-${size}`}>
                   Quantity
                 </label>
                 <select id={`q-${slug}-${size}`} value={qty} onChange={(e) => setQty(slug, size, Number(e.target.value))}>
@@ -111,18 +113,18 @@ export function BagClient({ currency, rate, deliveryFee, enabled }: Props) {
                     </option>
                   ))}
                 </select>
-                <button className="text-btn" onClick={() => remove(slug, size)}>
+                <button type="button" className="link" onClick={() => remove(slug, size)}>
                   Remove
                 </button>
               </div>
             </div>
-            <strong>{xcg(p!.price * qty)}</strong>
+            <span className="bag-sum">{xcg(p!.price * qty)}</span>
           </div>
         ))}
       </div>
 
       <form className="summary" onSubmit={submit} noValidate>
-        <h2 className="display">Checkout</h2>
+        <h2>Checkout</h2>
         <div className="sum-row">
           <span>Subtotal</span>
           <span>{xcg(subtotal)}</span>
@@ -157,7 +159,7 @@ export function BagClient({ currency, rate, deliveryFee, enabled }: Props) {
           </p>
         )}
         {!enabled && <p className="note">Online payment is being set up. Checkout opens once the Mollie key is added.</p>}
-        <button className="btn btn--primary btn--wide" type="submit" disabled={busy || !enabled}>
+        <button className="btn btn--wide" type="submit" disabled={busy || !enabled}>
           {busy ? "Opening secure payment…" : "Pay securely"}
         </button>
       </form>
